@@ -88,8 +88,9 @@ async function go() {
         // console.log('villeray data works', villerayData[0].info.owners.main.name)
         // console.log(villerayData.length);
         // console.log(villerayData[0].unit); 
-
+        let minBuildings = 10
         let ownership = {}
+        let plusieurs = []
         villerayData.forEach(function (logement) {
             // let NBlogements = logement.unit.NOMBRE_LOGEMENT;
 
@@ -108,24 +109,46 @@ async function go() {
 
             }
 
-
-
         }
         )
 
         // steps 
         let keys = Object.keys(ownership)
         let firstKey = keys[0]
-        console.log(firstKey)
+        // console.log(firstKey)
         let value = ownership[firstKey]
-        console.log(value)
+        // console.log(value)
         // less steps
-        console.log(ownership[Object.keys(ownership)[0]])
+        // console.log(ownership[Object.keys(ownership)[0]])
+        let ownershipObject = Object.entries(ownership) //transforms the list into an object
+        // console.log(ownershipObject.length) // how many owners we have = 11492
+
+        // makes an array of pairs with all the owners with more than minBuildings ex; ["owner", [building1, building2, building3]]
+        ownershipObject.forEach(function (pair) {
+            if (pair[1].length >= minBuildings) {
+                plusieurs.push(pair);
+            }
+        });
+
+        plusieurs[0][1].forEach(function (logement) {
+            console.log(logement.info.identification.address)
+        })
 
 
 
-        console.log(Object.keys(ownership).length) // all owners no repeat
-        console.log(villerayData.length); // all buildings
+        // now we have a new list called plusieurs
+        plusieurs.forEach(function (pair) {
+
+            console.log(pair[0], pair[1].length) // owners + number of buildings owned
+
+
+        })
+
+        console.log(plusieurs[0][1][0].info.identification.address) // building adress of the first owner's fist building
+
+        console.log(plusieurs.length) // number of owners in the plusieurs list / owners with more than minBuildings
+
+        // console.log(villerayData.length); // all buildings in Villeray = 12657 
 
 
 
