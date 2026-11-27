@@ -54,15 +54,28 @@ async function go() {
 
 
     try {
-        let response = await fetch('data/test.geojson');
+        let response = await fetch('data/test2.json');
         let testData = await response.json();
         // console.log('works', testData)
-        new L.GeoJson(testData, {
-            pointToLayer: function (feature, latlng) {
-                // console.log('un lieu, un point:', feature.properties.Nom);
-                return new L.CircleMarker(latlng);
+
+
+        let testObject = {}
+
+
+        testData.forEach(function (wtv) {
+            let testName = wtv.name
+            // console.log(testObject)
+            if (!testObject[testName]) {
+                testObject[wtv.name] = []
             }
-        }).addTo(map);
+        })
+
+        // new L.GeoJson(testData, {
+        //     pointToLayer: function (feature, latlng) {
+        //         // console.log('un lieu, un point:', feature.properties.Nom);
+        //         return new L.CircleMarker(latlng);
+        //     }
+        // }).addTo(map);
     }
 
     catch (err) {
@@ -73,8 +86,47 @@ async function go() {
         let response = await fetch('data/villeray_2026.json');
         let villerayData = await response.json();
         // console.log('villeray data works', villerayData[0].info.owners.main.name)
-        console.log(villerayData.length);
+        // console.log(villerayData.length);
         // console.log(villerayData[0].unit); 
+
+        let ownership = {}
+        villerayData.forEach(function (logement) {
+            // let NBlogements = logement.unit.NOMBRE_LOGEMENT;
+
+            // using ? so there's no error if no owners
+            if (logement.info.owners?.main?.name) {
+
+                let landlord = logement.info.owners.main.name
+
+                // adds owners as value (array) and doesn't repeat
+                if (!ownership[landlord]) {
+                    ownership[landlord] = []
+                }
+
+                // adds all logement info as value to key(landlord)
+                ownership[landlord].push(logement)
+
+            }
+
+
+
+        }
+        )
+
+        // steps 
+        let keys = Object.keys(ownership)
+        let firstKey = keys[0]
+        console.log(firstKey)
+        let value = ownership[firstKey]
+        console.log(value)
+        // less steps
+        console.log(ownership[Object.keys(ownership)[0]])
+
+
+
+        console.log(Object.keys(ownership).length) // all owners no repeat
+        console.log(villerayData.length); // all buildings
+
 
 
         villerayData.forEach(function (logement) {
@@ -84,31 +136,31 @@ async function go() {
             let radius = 3;
             let NBlogements = logement.unit.NOMBRE_LOGEMENT;
 
-            if (NBlogements > 50) {
-                new L.CircleMarker([logement.lng, logement.lat], {
-                    color: 'red',
-                    radius: radius,
-                }).addTo(map)
-            }
-            else if (NBlogements > 20) {
-                new L.CircleMarker([logement.lng, logement.lat], {
-                    color: 'green',
-                    radius: radius,
-                }).addTo(map)
-            }
-            else if (NBlogements > 10) {
-                new L.CircleMarker([logement.lng, logement.lat], {
-                    color: 'blue',
-                    radius: radius,
-                }).addTo(map)
+            // if (NBlogements > 6) {
+            //     new L.CircleMarker([logement.lng, logement.lat], {
+            //         color: 'red',
+            //         radius: radius,
+            //     }).addTo(map)
+            // }
+            // else if (NBlogements > 20) {
+            //     new L.CircleMarker([logement.lng, logement.lat], {
+            //         color: 'green',
+            //         radius: radius,
+            //     }).addTo(map)
+            // }
+            // else if (NBlogements > 10) {
+            //     new L.CircleMarker([logement.lng, logement.lat], {
+            //         color: 'blue',
+            //         radius: radius,
+            //     }).addTo(map)
 
-            }
-            else {
-                new L.CircleMarker([logement.lng, logement.lat], {
-                    color: 'pink',
-                    radius: radius,
-                }).addTo(map)
-            }
+            // }
+            // else {
+            //     new L.CircleMarker([logement.lng, logement.lat], {
+            //         color: 'pink',
+            //         radius: radius,
+            //     }).addTo(map)
+            // }
 
         });
 
