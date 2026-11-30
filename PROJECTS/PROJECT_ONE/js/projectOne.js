@@ -18,6 +18,7 @@ async function go() {
     }).addTo(map);
 
 
+
     // ------------- CHARACTER ------------
     // starting position + info of character
     let originalLatitude = 45.54812686724733;
@@ -25,34 +26,44 @@ async function go() {
     let characterRadius = 10;
     let characterMovement = 0.0001
 
-    // character is now a black dot on the map, might change later
-    let myCircle = new L.CircleMarker([originalLatitude, originalLongitude], {
-        color: 'black',
-        radius: characterRadius,
-    }).addTo(map)
+    // ------------- IMAGES ------------
+    let buildingIcon = L.icon({
+        iconUrl: "img/house.png",
+        iconSize: [32, 32], // size
+        iconAnchor: [16, 16] // anchor is what will be place on coordinates, here it is the center of the png
 
+    })
+
+    // creating this empty array to later store info about visited buildings
+    let ownersMarkerArray = []
+
+    // character was previously black dot // DELETED
+    // let myCircle = new L.CircleMarker([originalLatitude, originalLongitude], {
+    //     color: 'black',
+    //     radius: characterRadius,
+    // }).addTo(map)
     // character movement based on the keys pressed
-    window.addEventListener("keydown", function (e) {
-        console.log(e.key)
-        if (e.key === "w") {
-            console.log(originalLatitude)
-            originalLatitude += characterMovement
-            myCircle.setLatLng([originalLatitude, originalLongitude])
-        }
-        if (e.key === "a") {
-            originalLongitude -= characterMovement
-            myCircle.setLatLng([originalLatitude, originalLongitude])
-        }
-        if (e.key === "s") {
-            console.log(originalLatitude)
-            originalLatitude -= characterMovement
-            myCircle.setLatLng([originalLatitude, originalLongitude])
-        }
-        if (e.key === "d") {
-            originalLongitude += characterMovement
-            myCircle.setLatLng([originalLatitude, originalLongitude])
-        }
-    });
+    // window.addEventListener("keydown", function (e) {
+    //     // console.log(e.key)
+    //     if (e.key === "w") {
+    //         console.log(originalLatitude)
+    //         originalLatitude += characterMovement
+    //         myCircle.setLatLng([originalLatitude, originalLongitude])
+    //     }
+    //     if (e.key === "a") {
+    //         originalLongitude -= characterMovement
+    //         myCircle.setLatLng([originalLatitude, originalLongitude])
+    //     }
+    //     if (e.key === "s") {
+    //         console.log(originalLatitude)
+    //         originalLatitude -= characterMovement
+    //         myCircle.setLatLng([originalLatitude, originalLongitude])
+    //     }
+    //     if (e.key === "d") {
+    //         originalLongitude += characterMovement
+    //         myCircle.setLatLng([originalLatitude, originalLongitude])
+    //     }
+    // });
 
 
 
@@ -98,12 +109,15 @@ async function go() {
         let ownershipDict = {} // a dictionnary/object, empty for now, key will be owner name and value will be an array of the owner's buildings
         let finalOwnersArray = [] // an array also empty for now, will store the owners who qualify
 
+        // owners not to target (ex: coops, obnl, etc.)
+        console.log(villerayData)
+
         // 1 - GROUPING BUILDINGS BY OWNERS
         villerayData.forEach(function (logement) {
             // let NBlogements = logement.unit.NOMBRE_LOGEMENT;
 
-            // using ? so there's no error if no owners, basically saying if there's an owner and a name 
-            if (logement.info.owners?.main?.name) {
+            // using ? so there's no error if no owners, basically saying if there's an owner and a name && buildings must have a logement which removes parking spots
+            if (logement.info.owners?.main?.name && logement.unit.NOMBRE_LOGEMENT > 0) {
 
                 let landlord = logement.info.owners.main.name // gets name
 
@@ -151,34 +165,80 @@ async function go() {
             }
         });
 
-        console.log(finalOwnersArray.length) // how many owners in this array / owners who qualify for the game
-        console.log(finalOwnersArray[0]) // first owner array
-        console.log(finalOwnersArray[0][0]) // first owner array - name
-        console.log(finalOwnersArray[0][1]) // first owner array - array of buildings
-        console.log(finalOwnersArray[0][2])   // first owner array, - total units
-        // console.log(villerayData.length); // all buildings in Villeray = 12657 
+        // console.log(finalOwnersArray.length) // how many owners in this array / owners who qualify for the game
+        // console.log(finalOwnersArray[0]) // first owner array
+        // console.log(finalOwnersArray[0][0]) // first owner array - name
+        // console.log(finalOwnersArray[0][1]) // first owner array - array of buildings
+        // console.log(finalOwnersArray[0][2])  // first owner array, - total units
+        // // console.log(villerayData.length); // all buildings in Villeray = 12657 
 
-
+        // 4- PLACING HOUSE ICONS
         // now we have a new array called finalOwnersArray
         //empty for now but we will use it to draw buildings on the map
         finalOwnersArray.forEach(function (pair) {
 
-            // console.log(pair[0], pair[1].length) // owners + number of buildings owned
+            let placed = [] //empty list of addresses, will be used to not stack icons if many units in one building
+
+            // adding a marker/icon to each of the buildings
+            pair[1].forEach(function (building) {
+
+                let coordskey = building.lat + "," + building.lng; // using lat and lng to check if more than one address in same building
+                // console.log(coordskey)
+
+                if (!placed.includes(coordskey)) { // this adds like a check, if coords is already there, it will skip over and won't make a new marker, 
+                    placed.push(coordskey)
+                    let marker = new L.Marker([building.lng, building.lat], {
+                        icon: buildingIcon,
+                        opacity: 1,
+                    }).addTo(map)
+
+                    ownersMarkerArray.push({ ownerName: pair[0], ownerBuildings: pair[1], marker: marker, visited: false })
+                }
+
+            })
+
+        })
+
+        console.log(finalOwnersArray.length)
+
+        // 4- ADDING INFO AND TEXT INTO OWNERS DIV
+        finalOwnersArray.forEach(function (x) {
+
+            // total buildings owned by landlord
+            let addsTotalOwned = x[1].length
+            // console.log(addsTotalOwned)
+
+            // total units owned by landlord
+            let totalUnits = x[2]
+            // console.log(totalUnits)
+
+            // addresses of buildings owned by landlord
+            let addsOwned = []
+            x[1].forEach(function (buildings) {
+                let building = buildings.info.identification.address
+                let unitPerBuilding = buildings.unit.NOMBRE_LOGEMENT
+                addsOwned.push(`<br>${building} (${unitPerBuilding} units)  `)
+            })
+
+            let name = ` <span class="boldText"> Landlord / Company name: </span>   ${x[0]}`;
+            let buildingsOwned = `<span class="boldText"> <br>Buildings owned: </span> ${addsTotalOwned}`
+            let unitsOwned = `<span class="boldText"> <br>Units owned: </span> ${totalUnits} `
+            let addsUnits = `<span class="boldText"> <br>Adresses & units: </span> ${addsOwned.join("")} `//join("") insures no wierd automatic comma
+
+            let infoDiv = document.createElement("div");
+            infoDiv.classList.add("landlord");
+            infoDiv.innerHTML = ` <p>${name} ${buildingsOwned} ${unitsOwned} ${addsUnits} </p> `;
+            let ownersDiv = document.getElementById("owners")
+            ownersDiv.appendChild(infoDiv)
+
 
         })
 
 
+        // console.log(ownersMarkerArray.length) // how many buildings are on the map, went down when impleted the coordskey check
+        // console.log(ownersMarkerArray[0].ownerBuildings[0].unit.NOMBRE_LOGEMENT) // test: first item with 3 labels
+        // console.log(ownersMarkerArray[0].ownerName)
 
-        // // leftover loop, to be deleted
-        // villerayData.forEach(function (logement) {
-        //     // console.log(logement.lat);
-        //     // console.log(logement.unit.NOMBRE_LOGEMENT)
-
-        //     let radius = 3;
-        //     let NBlogements = logement.unit.NOMBRE_LOGEMENT;
-
-
-        // });
 
 
     }
