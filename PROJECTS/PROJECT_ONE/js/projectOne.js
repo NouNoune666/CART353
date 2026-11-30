@@ -31,7 +31,12 @@ async function go() {
         iconUrl: "img/house.png",
         iconSize: [32, 32], // size
         iconAnchor: [16, 16] // anchor is what will be place on coordinates, here it is the center of the png
+    })
 
+    let unionizedIcon = L.icon({
+        iconUrl: "img/smiley.png",
+        iconSize: [32, 32], // size
+        iconAnchor: [16, 16] // anchor is what will be place on coordinates, here it is the center of the png
     })
 
     // creating this empty array to later store info about visited buildings
@@ -83,12 +88,6 @@ async function go() {
             }
         })
 
-        // new L.GeoJson(testData, {
-        //     pointToLayer: function (feature, latlng) {
-        //         // console.log('un lieu, un point:', feature.properties.Nom);
-        //         return new L.CircleMarker(latlng);
-        //     }
-        // }).addTo(map);
     }
 
     catch (err) {
@@ -109,15 +108,22 @@ async function go() {
         let ownershipDict = {} // a dictionnary/object, empty for now, key will be owner name and value will be an array of the owner's buildings
         let finalOwnersArray = [] // an array also empty for now, will store the owners who qualify
 
-        // owners not to target (ex: coops, obnl, etc.)
-        console.log(villerayData)
+
 
         // 1 - GROUPING BUILDINGS BY OWNERS
         villerayData.forEach(function (logement) {
             // let NBlogements = logement.unit.NOMBRE_LOGEMENT;
 
-            // using ? so there's no error if no owners, basically saying if there's an owner and a name && buildings must have a logement which removes parking spots
-            if (logement.info.owners?.main?.name && logement.unit.NOMBRE_LOGEMENT > 0) {
+
+
+            // owners not to target
+            let logSociaux = logement.info.identification.usage === "Logements sociaux et abordables" // logements sociaux
+            let coops = logement.info.owners?.main?.name.includes("COOP") //coops
+            let OBNL = logement.info.owners?.main?.name.includes("OBNL") //OBNLs
+
+            let hasName = logement.info.owners?.main?.name // owners with no name
+            let hasUnits = logement.unit.NOMBRE_LOGEMENT > 0 // owners with no units, probably parking spots
+            if (hasName && hasUnits && !logSociaux && !coops && !OBNL) {
 
                 let landlord = logement.info.owners.main.name // gets name
 
@@ -177,7 +183,7 @@ async function go() {
         //empty for now but we will use it to draw buildings on the map
         finalOwnersArray.forEach(function (pair) {
 
-            let placed = [] //empty list of addresses, will be used to not stack icons if many units in one building
+            let placed = {} //empty object of addresses, will be used to not stack icons if many units in one building
 
             // adding a marker/icon to each of the buildings
             pair[1].forEach(function (building) {
@@ -185,61 +191,118 @@ async function go() {
                 let coordskey = building.lat + "," + building.lng; // using lat and lng to check if more than one address in same building
                 // console.log(coordskey)
 
-                if (!placed.includes(coordskey)) { // this adds like a check, if coords is already there, it will skip over and won't make a new marker, 
-                    placed.push(coordskey)
+                // units in this entry
+                let units = building.unit.NOMBRE_LOGEMENT
+
+                if (!placed[coordskey]) { // this adds like a check, if coords is already there, it will skip over and won't make a new marker, 
+
                     let marker = new L.Marker([building.lng, building.lat], {
                         icon: buildingIcon,
                         opacity: 1,
                     }).addTo(map)
 
-                    ownersMarkerArray.push({ ownerName: pair[0], ownerBuildings: pair[1], marker: marker, visited: false })
+                    let markerObject = {
+                        ownerName: pair[0],
+                        address: building.info.identification.address.split(",")[0], // will delete suite if there is one
+                        units: units,
+                        ownerBuildings: pair[1],
+                        marker: marker,
+                        unionized: false
+                    }
+
+                    // text for marker
+                    let unionText = "" // changing text for unions
+                    if (markerObject.unionized === false) {
+                        // console.log("not yet")
+                        unionText = "not yet :/"
+                    }
+
+
+                    let landlordName = `<span class=boldText> Landlord: </span> ${markerObject.ownerName}`;
+                    let address = `<span class=boldText> Address: </span> ${markerObject.address}`
+                    let buildingUnits = `<span class=boldText> Units: </span> ${markerObject.units}`
+                    let unionized = `<span class=boldText> Unionized: </span> <span class=unionYN> ${unionText} </span> `;
+
+                    let popupContent = document.createElement("div")
+                    popupContent.innerHTML = `<p>${landlordName} <br> ${address} <br>${buildingUnits} <br>  ${unionized}  </p> <button type="button" class="unionButton"> Unionize! </button> `
+
+                    let unionButton = popupContent.querySelector(".unionButton")
+                    let changingText = popupContent.querySelector(".unionYN")
+                    console.log(changingText)
+
+                    unionButton.addEventListener("click", () => {
+                        console.log("clicked")
+                        unionButton.disabled = true
+                        markerObject.marker.setIcon(unionizedIcon)
+                        markerObject.marker.closePopup()
+                        markerObject.marker.setZIndexOffset(-100)
+                        markerObject.marker.bindTooltip("Unionized!")
+                        markerObject.unionized = true
+                        unionText = "yes :)"
+                        changingText.textContent = unionText
+                    })
+
+                    // adding all that info to the popup
+                    markerObject.marker.bindPopup(popupContent)
+
+
+
+                    placed[coordskey] = markerObject // will be stored by position so we can find it again
+                    ownersMarkerArray.push(markerObject)
+
+                } else {
+                    // if there's another entry at the same position, it will add its apt to the existing markerObject
+                    placed[coordskey].units += units
                 }
 
             })
+            pair[3] = Object.keys(placed).length // number of real buildings, now saved as 4th item of the owner
 
         })
 
-        console.log(finalOwnersArray.length)
+        console.log(ownersMarkerArray.length)
+        console.log(ownersMarkerArray[0])
+        console.log(finalOwnersArray[0][2])
+
+
+
 
         // 4- ADDING INFO AND TEXT INTO OWNERS DIV
-        finalOwnersArray.forEach(function (x) {
+        finalOwnersArray.forEach(function (pair) {
 
             // total buildings owned by landlord
-            let addsTotalOwned = x[1].length
+            let addsTotalOwned = pair[3]
             // console.log(addsTotalOwned)
 
             // total units owned by landlord
-            let totalUnits = x[2]
+            let totalUnits = pair[2]
             // console.log(totalUnits)
 
             // addresses of buildings owned by landlord
             let addsOwned = []
-            x[1].forEach(function (buildings) {
+            pair[1].forEach(function (buildings) {
                 let building = buildings.info.identification.address
                 let unitPerBuilding = buildings.unit.NOMBRE_LOGEMENT
                 addsOwned.push(`<br>${building} (${unitPerBuilding} units)  `)
             })
 
-            let name = ` <span class="boldText"> Landlord / Company name: </span>   ${x[0]}`;
+            let unionized = `<span class="boldText"> Unionized: </span> <br>`
+            let name = ` <span class="boldText"> Landlord / Company name: </span>   ${pair[0]}`;
             let buildingsOwned = `<span class="boldText"> <br>Buildings owned: </span> ${addsTotalOwned}`
             let unitsOwned = `<span class="boldText"> <br>Units owned: </span> ${totalUnits} `
-            let addsUnits = `<span class="boldText"> <br>Adresses & units: </span> ${addsOwned.join("")} `//join("") insures no wierd automatic comma
+            let addsUnits = `<span class="boldText"> <br>Addresses & units: </span> ${addsOwned.join("")} `//join("") insures no wierd automatic comma
 
             let infoDiv = document.createElement("div");
             infoDiv.classList.add("landlord");
-            infoDiv.innerHTML = ` <p>${name} ${buildingsOwned} ${unitsOwned} ${addsUnits} </p> `;
+            infoDiv.innerHTML = ` <p> ${unionized} ${name} ${buildingsOwned} ${unitsOwned} ${addsUnits} </p> `;
             let ownersDiv = document.getElementById("owners")
             ownersDiv.appendChild(infoDiv)
 
-
         })
-
 
         // console.log(ownersMarkerArray.length) // how many buildings are on the map, went down when impleted the coordskey check
         // console.log(ownersMarkerArray[0].ownerBuildings[0].unit.NOMBRE_LOGEMENT) // test: first item with 3 labels
         // console.log(ownersMarkerArray[0].ownerName)
-
-
 
     }
     catch (err) {

@@ -23,6 +23,7 @@ body {
     right: 40%;
     border: thick double #000000;
     /* cursor: crosshair; */
+    font-family: "inconsolata", serif;
 
 }
 
