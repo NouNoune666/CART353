@@ -1,26 +1,28 @@
-// runs function only once whole page has loaded
+// runs the function only once the whole page has loaded
 window.onload = go;
 
 async function go() {
 
     // ------------- MAP SETUP ------------
 
-    // my api key
+    // my API key
     const key = '7vKeZnHekBMfDZnpSUkw';
-    // URL of my MapTiler map style
+    // my MapTiler map style URL
     const styleURL = 'https://api.maptiler.com/maps/01a14c50-96ac-7805-8ea9-dc914492797a/style.json?key=' + key;
-    // creates leaflet map inside the div and centers on Villeray #vivreVilleray
-    const map = L.map(document.getElementById('map')).setView([45.547307, -73.618364], 16); //latitude, longtitude, zoom
-    // adds MapTiler design on top of the leaflet map
+    // creates the Leaflet map inside the div and centers it on Villeray #vivreVilleray
+    const map = L.map(document.getElementById('map')).setView([45.547307, -73.618364], 16); // latitude, longitude, zoom
+    // adds the MapTiler design on top of the Leaflet map
     const mtLayer = L.maptiler.maptilerLayer({
         apiKey: key,
         style: styleURL,
     }).addTo(map);
 
 
+    let buildingsTracker = 0
+
 
     // ------------- CHARACTER ------------
-    // starting position + info of character
+    // starting position and info of the character
     let originalLatitude = 45.54812686724733;
     let originalLongitude = -73.61843611951373;
     let characterRadius = 10;
@@ -30,19 +32,19 @@ async function go() {
     let buildingIcon = L.icon({
         iconUrl: "img/house.png",
         iconSize: [32, 32], // size
-        iconAnchor: [16, 16] // anchor is what will be place on coordinates, here it is the center of the png
+        iconAnchor: [16, 16] // the anchor is what will be placed on the coordinates, here it is the center of the png
     })
 
     let unionizedIcon = L.icon({
         iconUrl: "img/smiley.png",
         iconSize: [32, 32], // size
-        iconAnchor: [16, 16] // anchor is what will be place on coordinates, here it is the center of the png
+        iconAnchor: [16, 16] // the anchor is what will be placed on the coordinates, here it is the center of the png
     })
 
     // creating this empty array to later store info about visited buildings
     let ownersMarkerArray = []
 
-    // character was previously black dot // DELETED
+    // character was previously a black dot // DELETED
     // let myCircle = new L.CircleMarker([originalLatitude, originalLongitude], {
     //     color: 'black',
     //     radius: characterRadius,
@@ -74,8 +76,8 @@ async function go() {
 
     // ------------- PRACTICE FILE ------------
     try {
-        let response = await fetch('data/test2.json'); // asks for file
-        let testData = await response.json(); // turns file into a readable array
+        let response = await fetch('data/test2.json'); // asks for the file
+        let testData = await response.json(); // turns the file into a readable array
         // console.log('works', testData)
 
         let testObject = {}
@@ -83,7 +85,7 @@ async function go() {
         testData.forEach(function (wtv) {
             let testName = wtv.name
             // console.log(testObject)
-            if (!testObject[testName]) { // if the name is not a key yet it will create it with an empty array
+            if (!testObject[testName]) { // if the name is not a key yet, it will create it with an empty array
                 testObject[wtv.name] = []
             }
         })
@@ -98,15 +100,15 @@ async function go() {
     // ------------- VILLERAY DATA ------------
 
     try {
-        let response = await fetch('data/villeray_2026.json'); // asks for file
-        let villerayData = await response.json(); // turns it into an array of 12657 buildings wow
+        let response = await fetch('data/villeray_2026.json'); // asks for the file
+        let villerayData = await response.json(); // turns it into an array of 12657 buildings, wow
         // console.log('villeray data works', villerayData[0].info.owners.main.name)
         // console.log(villerayData.length);
         // console.log(villerayData[0].unit); 
 
-        let minUnits = 50 // minimum number of apt an owner must have to qualify
-        let ownershipDict = {} // a dictionnary/object, empty for now, key will be owner name and value will be an array of the owner's buildings
-        let finalOwnersArray = [] // an array also empty for now, will store the owners who qualify
+        let minUnits = 150 // minimum number of apartments an owner must have to qualify
+        let ownershipDict = {} // a dictionary/object, empty for now, the key will be the owner name and the value will be an array of the owner's buildings
+        let finalOwnersArray = [] // an array, also empty for now, that will store the owners who qualify
 
 
 
@@ -115,33 +117,31 @@ async function go() {
             // let NBlogements = logement.unit.NOMBRE_LOGEMENT;
 
 
-
             // owners not to target
             let logSociaux = logement.info.identification.usage === "Logements sociaux et abordables" // logements sociaux
-            let coops = logement.info.owners?.main?.name.includes("COOP") //coops
-            let OBNL = logement.info.owners?.main?.name.includes("OBNL") //OBNLs
+            let coops = logement.info.owners?.main?.name.includes("COOP") // coops
+            let OBNL = logement.info.owners?.main?.name.includes("OBNL") // non-profit organizations (OBNLs)
 
             let hasName = logement.info.owners?.main?.name // owners with no name
             let hasUnits = logement.unit.NOMBRE_LOGEMENT > 0 // owners with no units, probably parking spots
             if (hasName && hasUnits && !logSociaux && !coops && !OBNL) {
 
-                let landlord = logement.info.owners.main.name // gets name
+                let landlord = logement.info.owners.main.name // gets the name
 
                 // adds owners as value (array) and doesn't repeat
-                // adds key as empty array but only the first time we see this landlord name
+                // adds the key as an empty array, but only the first time we see this landlord name
                 if (!ownershipDict[landlord]) {
                     ownershipDict[landlord] = []
                 }
 
-                // fills previous array with buildings, we now have value and key 
+                // fills the previous array with buildings, we now have value and key
                 ownershipDict[landlord].push(logement)
-
             }
 
         }
         )
 
-        // steps for understanding keys and values, not used in final project 
+        // steps for understanding keys and values, not used in the final project
         let keys = Object.keys(ownershipDict)
         let firstKey = keys[0]
         // console.log(firstKey)
@@ -150,51 +150,54 @@ async function go() {
         // console.log(ownershipDict[Object.keys(ownershipDict)[0]]) // all together
 
 
-        // 2- TURNING DICTIONNARY INTO ARRAY OF PAIRS, TO LOOP OVER IT
+        // 2- TURNING DICTIONARY INTO ARRAY OF PAIRS, TO LOOP OVER IT
         // each pair = ["owner's name", [building1, building2, building3, ...]]
-        let ownershipArray = Object.entries(ownershipDict) // turns object into array of pairs (now accessible by position [0,1,2,3...])
+        let ownershipArray = Object.entries(ownershipDict) // turns the object into an array of pairs (now accessible by position [0,1,2,3...])
         // console.log(ownershipArray.length) // how many owners we have = 11492
 
 
         // 3- KEEPING ONLY OWNERS WITH ENOUGH APARTMENTS/LOGEMENTS
         ownershipArray.forEach(function (pair) {
 
-            let totalLogements = 0; // declaring in the loop so it restarts at 0 for each proprio
+            let totalLogements = 0; // declaring it in the loop so it restarts at 0 for each proprio
             pair[1].forEach(function (building) {
                 totalLogements += building.unit.NOMBRE_LOGEMENT || 0 // totalLogements is a temp variable that we add apartments to
             })
 
-            // using the totalLogement temp variable to decide if the pair is kept, the pair is kept (pushed) and stored in the finalOwnersArray only if the total logements is greater than the minUnits 
+            // using the totalLogements temp variable to decide if the pair is kept, the pair is kept (pushed) and stored in the finalOwnersArray only if the total logements is greater than the minUnits
             if (totalLogements >= minUnits) {
-                finalOwnersArray.push([pair[0], pair[1], totalLogements]) // new array with 3 items pushed as one item 
+                finalOwnersArray.push([pair[0], pair[1], totalLogements]) // new array with 3 items, pushed as one item
                 // console.log(pair[0], pair[1].length, totalLogements) // landlord name, number of buildings, total units
             }
         });
 
+
+
         // console.log(finalOwnersArray.length) // how many owners in this array / owners who qualify for the game
+        // console.log(finalOwnersArray)
         // console.log(finalOwnersArray[0]) // first owner array
         // console.log(finalOwnersArray[0][0]) // first owner array - name
         // console.log(finalOwnersArray[0][1]) // first owner array - array of buildings
-        // console.log(finalOwnersArray[0][2])  // first owner array, - total units
+        // console.log(finalOwnersArray[0][2])  // first owner array - total units
         // // console.log(villerayData.length); // all buildings in Villeray = 12657 
 
         // 4- PLACING HOUSE ICONS
         // now we have a new array called finalOwnersArray
-        //empty for now but we will use it to draw buildings on the map
+        // empty for now, but we will use it to draw buildings on the map
         finalOwnersArray.forEach(function (pair) {
 
-            let placed = {} //empty object of addresses, will be used to not stack icons if many units in one building
+            let placed = {} // empty object of addresses, will be used to not stack icons if there are many units in one building
 
             // adding a marker/icon to each of the buildings
             pair[1].forEach(function (building) {
 
-                let coordskey = building.lat + "," + building.lng; // using lat and lng to check if more than one address in same building
+                let coordskey = building.lat + "," + building.lng; // using lat and lng to check if there is more than one address in the same building
                 // console.log(coordskey)
 
                 // units in this entry
                 let units = building.unit.NOMBRE_LOGEMENT
 
-                if (!placed[coordskey]) { // this adds like a check, if coords is already there, it will skip over and won't make a new marker, 
+                if (!placed[coordskey]) { // this adds a check: if the coords are already there, it will skip over and won't make a new marker
 
                     let marker = new L.Marker([building.lng, building.lat], {
                         icon: buildingIcon,
@@ -203,7 +206,7 @@ async function go() {
 
                     let markerObject = {
                         ownerName: pair[0],
-                        address: building.info.identification.address.split(",")[0], // will delete suite if there is one
+                        address: building.info.identification.address.split(",")[0], // will delete the suite if there is one
                         units: units,
                         ownerBuildings: pair[1],
                         marker: marker,
@@ -217,7 +220,6 @@ async function go() {
                         unionText = "not yet :/"
                     }
 
-
                     let landlordName = `<span class=boldText> Landlord: </span> ${markerObject.ownerName}`;
                     let address = `<span class=boldText> Address: </span> ${markerObject.address}`
                     let buildingUnits = `<span class=boldText> Units: </span> ${markerObject.units}`
@@ -228,7 +230,7 @@ async function go() {
 
                     let unionButton = popupContent.querySelector(".unionButton")
                     let changingText = popupContent.querySelector(".unionYN")
-                    console.log(changingText)
+                    // console.log(changingText)
 
                     unionButton.addEventListener("click", () => {
                         console.log("clicked")
@@ -240,6 +242,7 @@ async function go() {
                         markerObject.unionized = true
                         unionText = "yes :)"
                         changingText.textContent = unionText
+                        tracking()
                     })
 
                     // adding all that info to the popup
@@ -251,20 +254,47 @@ async function go() {
                     ownersMarkerArray.push(markerObject)
 
                 } else {
-                    // if there's another entry at the same position, it will add its apt to the existing markerObject
+                    // if there's another entry at the same position, it will add its apartments to the existing markerObject
                     placed[coordskey].units += units
                 }
 
             })
-            pair[3] = Object.keys(placed).length // number of real buildings, now saved as 4th item of the owner
+            pair[3] = Object.keys(placed).length // number of real buildings, now saved as the 4th item of the owner
+
 
         })
 
+
         console.log(ownersMarkerArray.length)
-        console.log(ownersMarkerArray[0])
-        console.log(finalOwnersArray[0][2])
+        // console.log(ownersMarkerArray[0])
+        // console.log(finalOwnersArray[0][2])
 
 
+
+        // adds the total owners to defeat to the side div
+        let ownersTitle = document.querySelector("#ownersTitle");
+        console.log(ownersTitle)
+        let totalOwnersToDefeat = `${finalOwnersArray.length}`
+        console.log(totalOwnersToDefeat)
+        ownersTitle.innerHTML += totalOwnersToDefeat
+
+
+
+        // adds the total buildings to defeat to the side div
+        let totalB = ownersMarkerArray.length
+        let totalDivB = document.createElement("div");
+        totalDivB.classList.add("totalB");
+        totalDivB.innerHTML = ` <p> ${0}  / ${totalB}  </p> `;
+        let ownersDivB = document.getElementById("owners")
+        ownersDivB.appendChild(totalDivB)
+
+
+        function tracking() {
+            buildingsTracker += 1
+            console.log(buildingsTracker)
+            // console.log(totalBuildingsToDefeat)
+            totalDivB.innerHTML = ` <p> ${buildingsTracker} / ${totalB}  </p> `
+        }
 
 
         // 4- ADDING INFO AND TEXT INTO OWNERS DIV
@@ -286,11 +316,12 @@ async function go() {
                 addsOwned.push(`<br>${building} (${unitPerBuilding} units)  `)
             })
 
+
             let unionized = `<span class="boldText"> Unionized: </span> <br>`
             let name = ` <span class="boldText"> Landlord / Company name: </span>   ${pair[0]}`;
             let buildingsOwned = `<span class="boldText"> <br>Buildings owned: </span> ${addsTotalOwned}`
             let unitsOwned = `<span class="boldText"> <br>Units owned: </span> ${totalUnits} `
-            let addsUnits = `<span class="boldText"> <br>Addresses & units: </span> ${addsOwned.join("")} `//join("") insures no wierd automatic comma
+            let addsUnits = `<span class="boldText"> <br>Addresses & units: </span> ${addsOwned.join("")} ` // join("") ensures no weird automatic comma
 
             let infoDiv = document.createElement("div");
             infoDiv.classList.add("landlord");
@@ -300,7 +331,7 @@ async function go() {
 
         })
 
-        // console.log(ownersMarkerArray.length) // how many buildings are on the map, went down when impleted the coordskey check
+        // console.log(ownersMarkerArray.length) // how many buildings are on the map, went down when implementing the coordskey check
         // console.log(ownersMarkerArray[0].ownerBuildings[0].unit.NOMBRE_LOGEMENT) // test: first item with 3 labels
         // console.log(ownersMarkerArray[0].ownerName)
 
@@ -308,6 +339,7 @@ async function go() {
     catch (err) {
         console.error(err)
     }
+
 
 
 }
