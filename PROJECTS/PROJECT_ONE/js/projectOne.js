@@ -40,7 +40,7 @@ async function go() {
 
     // ------------- VILLERAY DATA ------------
 
-    let minUnits = 50 // minimum number of apartments an owner must have to qualify
+    let minUnits = 200 // minimum number of apartments an owner must have to qualify
 
     try {
 

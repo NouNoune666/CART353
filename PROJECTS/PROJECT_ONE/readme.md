@@ -11,6 +11,7 @@ Project by Amélie Barrette / Nou Noune, for CART 353 at Concordia University.
 Montréal is full of apartment buildings, and a small number of landlords own many of them. In this game, the player visits the buildings of the largest private landlords on the map and unionizes them, one by one. When every building of a landlord is unionized, that landlord is defeated. The game is won when all the landlords are defeated.
 
 ![screenshot](image.png)
+![screenshot](image-1.png)
 
 ## How to play
 
