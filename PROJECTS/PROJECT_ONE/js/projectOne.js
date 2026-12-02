@@ -19,6 +19,7 @@ async function go() {
 
 
     let buildingsTracker = 0
+    let ownersDefeated = 0
 
 
     // ------------- CHARACTER ------------
@@ -106,7 +107,7 @@ async function go() {
         // console.log(villerayData.length);
         // console.log(villerayData[0].unit); 
 
-        let minUnits = 150 // minimum number of apartments an owner must have to qualify
+        let minUnits = 30 // minimum number of apartments an owner must have to qualify
         let ownershipDict = {} // a dictionary/object, empty for now, the key will be the owner name and the value will be an array of the owner's buildings
         let finalOwnersArray = [] // an array, also empty for now, that will store the owners who qualify
 
@@ -243,6 +244,14 @@ async function go() {
                         unionText = "yes :)"
                         changingText.textContent = unionText
                         tracking()
+                        pair[4] += 1
+                        pair[5].textContent = pair[4] + "/" + pair[3]
+                        if (pair[4] === pair[3]) {
+                            pair[5].textContent = "fully unionized!"
+                            ownersDefeated += 1
+                            ownersTitle.innerHTML = "Landlords to defeat: " + ownersDefeated + "/" + totalOwnersToDefeat
+                            pair[5].closest(".landlord").classList.add("defeated")
+                        }
                     })
 
                     // adding all that info to the popup
@@ -261,6 +270,8 @@ async function go() {
             })
             pair[3] = Object.keys(placed).length // number of real buildings, now saved as the 4th item of the owner
 
+            pair[4] = 0 // number of unionized buildings for this owner
+
 
         })
 
@@ -276,7 +287,7 @@ async function go() {
         console.log(ownersTitle)
         let totalOwnersToDefeat = `${finalOwnersArray.length}`
         console.log(totalOwnersToDefeat)
-        ownersTitle.innerHTML += totalOwnersToDefeat
+        ownersTitle.innerHTML += "0/" + totalOwnersToDefeat
 
 
 
@@ -294,6 +305,11 @@ async function go() {
             console.log(buildingsTracker)
             // console.log(totalBuildingsToDefeat)
             totalDivB.innerHTML = ` <p> ${buildingsTracker} / ${totalB}  </p> `
+            if (buildingsTracker === totalB) {
+                let instructions = document.getElementById("instructions")
+                instructions.innerHTML = " <h2> You Won! </2> <p> Every landlord is defeated. Un toit pour toustes! </p>"
+
+            }
         }
 
 
@@ -317,7 +333,7 @@ async function go() {
             })
 
 
-            let unionized = `<span class="boldText"> Unionized: </span> <br>`
+            let unionized = `<span class="boldText"> Unionized: </span> <span class="unionStatus"> 0/${pair[3]} </span><br>`
             let name = ` <span class="boldText"> Landlord / Company name: </span>   ${pair[0]}`;
             let buildingsOwned = `<span class="boldText"> <br>Buildings owned: </span> ${addsTotalOwned}`
             let unitsOwned = `<span class="boldText"> <br>Units owned: </span> ${totalUnits} `
@@ -326,6 +342,7 @@ async function go() {
             let infoDiv = document.createElement("div");
             infoDiv.classList.add("landlord");
             infoDiv.innerHTML = ` <p> ${unionized} ${name} ${buildingsOwned} ${unitsOwned} ${addsUnits} </p> `;
+            pair[5] = infoDiv.querySelector(".unionStatus") // status of this owner
             let ownersDiv = document.getElementById("owners")
             ownersDiv.appendChild(infoDiv)
 
