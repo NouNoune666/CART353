@@ -50,12 +50,12 @@ body {
     padding-right: 5%;
 }
 
-#ownersTest {
+#title2 {
     position: absolute;
     top: 30%;
     left: 0;
     right: 0;
-    bottom: 35%;
+    bottom: 50%;
     border: solid;
     padding-left: 5%;
     padding-right: 5%;
@@ -71,7 +71,7 @@ body {
 
 #owners {
     position: absolute;
-    top: 65%;
+    top: 50%;
     left: 0;
     right: 0;
     bottom: 0;
@@ -79,7 +79,6 @@ body {
     border: solid;
     padding-left: 2%;
     padding-right: 2%;
-
 }
 
 .landlord {

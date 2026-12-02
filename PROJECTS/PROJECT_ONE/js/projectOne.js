@@ -40,7 +40,7 @@ async function go() {
 
     // ------------- VILLERAY DATA ------------
 
-    let minUnits = 20 // minimum number of apartments an owner must have to qualify
+    let minUnits = 150 // minimum number of apartments an owner must have to qualify
 
     try {
 
@@ -239,7 +239,7 @@ async function go() {
         let totalDivB = document.createElement("div");
         totalDivB.classList.add("totalB");
         totalDivB.innerHTML = ` <p> ${0}  / ${totalB}  </p> `;
-        let ownersDivB = document.getElementById("owners")
+        let ownersDivB = document.getElementById("title2")
         ownersDivB.appendChild(totalDivB)
 
 
