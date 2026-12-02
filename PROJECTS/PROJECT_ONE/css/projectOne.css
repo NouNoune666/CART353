@@ -18,7 +18,7 @@ body {
 #map {
     position: absolute;
     top: 15%;
-    bottom: 10%;
+    bottom: 5%;
     left: 0;
     right: 40%;
     border: thick double #000000;
@@ -31,7 +31,7 @@ body {
 #side {
     position: absolute;
     top: 15%;
-    bottom: 10%;
+    bottom: 5%;
     left: 60%;
     right: 0;
     border: thick double #000000;
@@ -91,7 +91,7 @@ body {
 
 footer {
     position: absolute;
-    top: 90%;
+    top: 95%;
     bottom: 0;
     left: 0;
     right: 0;

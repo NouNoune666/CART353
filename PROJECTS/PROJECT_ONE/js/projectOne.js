@@ -22,13 +22,6 @@ async function go() {
     let ownersDefeated = 0
 
 
-    // ------------- CHARACTER ------------
-    // starting position and info of the character
-    let originalLatitude = 45.54812686724733;
-    let originalLongitude = -73.61843611951373;
-    let characterRadius = 10;
-    let characterMovement = 0.0001
-
     // ------------- IMAGES ------------
     let buildingIcon = L.icon({
         iconUrl: "img/house.png",
@@ -45,69 +38,19 @@ async function go() {
     // creating this empty array to later store info about visited buildings
     let ownersMarkerArray = []
 
-    // character was previously a black dot // DELETED
-    // let myCircle = new L.CircleMarker([originalLatitude, originalLongitude], {
-    //     color: 'black',
-    //     radius: characterRadius,
-    // }).addTo(map)
-    // character movement based on the keys pressed
-    // window.addEventListener("keydown", function (e) {
-    //     // console.log(e.key)
-    //     if (e.key === "w") {
-    //         console.log(originalLatitude)
-    //         originalLatitude += characterMovement
-    //         myCircle.setLatLng([originalLatitude, originalLongitude])
-    //     }
-    //     if (e.key === "a") {
-    //         originalLongitude -= characterMovement
-    //         myCircle.setLatLng([originalLatitude, originalLongitude])
-    //     }
-    //     if (e.key === "s") {
-    //         console.log(originalLatitude)
-    //         originalLatitude -= characterMovement
-    //         myCircle.setLatLng([originalLatitude, originalLongitude])
-    //     }
-    //     if (e.key === "d") {
-    //         originalLongitude += characterMovement
-    //         myCircle.setLatLng([originalLatitude, originalLongitude])
-    //     }
-    // });
-
-
-
-    // ------------- PRACTICE FILE ------------
-    try {
-        let response = await fetch('data/test2.json'); // asks for the file
-        let testData = await response.json(); // turns the file into a readable array
-        // console.log('works', testData)
-
-        let testObject = {}
-
-        testData.forEach(function (wtv) {
-            let testName = wtv.name
-            // console.log(testObject)
-            if (!testObject[testName]) { // if the name is not a key yet, it will create it with an empty array
-                testObject[wtv.name] = []
-            }
-        })
-
-    }
-
-    catch (err) {
-        console.error('error:', err) // in case fetch or json fails
-    }
-
-
     // ------------- VILLERAY DATA ------------
 
+    let minUnits = 50 // minimum number of apartments an owner must have to qualify
+
     try {
+
         let response = await fetch('data/villeray_2026.json'); // asks for the file
         let villerayData = await response.json(); // turns it into an array of 12657 buildings, wow
         // console.log('villeray data works', villerayData[0].info.owners.main.name)
         // console.log(villerayData.length);
         // console.log(villerayData[0].unit); 
 
-        let minUnits = 30 // minimum number of apartments an owner must have to qualify
+
         let ownershipDict = {} // a dictionary/object, empty for now, the key will be the owner name and the value will be an array of the owner's buildings
         let finalOwnersArray = [] // an array, also empty for now, that will store the owners who qualify
 
