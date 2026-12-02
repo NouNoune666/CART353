@@ -52,6 +52,7 @@ body {
 
 #title2 {
     position: absolute;
+    overflow-y: auto;
     top: 30%;
     left: 0;
     right: 0;
