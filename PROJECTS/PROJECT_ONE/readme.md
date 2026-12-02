@@ -73,3 +73,4 @@ The map uses a MapTiler API key in `js/projectOne.js`. I created my key at [mapt
 - Map design: MapTiler, Leaflet and OpenStreetMap contributors
 - Slider: [Slider design code from w3schools] (https://www.w3schools.com/howto/howto_js_rangeslider.asp)
 - Sabine: for her help.
+- AI was used to better understand programming concepts and suggest ressources.
