@@ -50,6 +50,17 @@ body {
     padding-right: 5%;
 }
 
+#ownersTest {
+    position: absolute;
+    top: 30%;
+    left: 0;
+    right: 0;
+    bottom: 35%;
+    border: solid;
+    padding-left: 5%;
+    padding-right: 5%;
+}
+
 #side h2 {
     font-family: "Redaction 35", serif;
 }
@@ -60,7 +71,7 @@ body {
 
 #owners {
     position: absolute;
-    top: 30%;
+    top: 65%;
     left: 0;
     right: 0;
     bottom: 0;
